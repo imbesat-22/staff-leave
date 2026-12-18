@@ -1,0 +1,60 @@
+{% extends "leaves/base.html" %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Leave requests</h1>
+  <a class="btn large" href="{% url 'apply_leave' %}">Apply for leave</a>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Waiting for a decision</h2></div>
+  {% if pending %}
+  <table class="requests">
+    <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th class="num">Working days</th><th>Decision</th></tr></thead>
+    <tbody>
+    {% for leave in pending %}
+      <tr>
+        <td><span class="name"><span class="badge" aria-hidden="true">{{ leave.employee.initials }}</span>
+          <span><span class="person">{{ leave.employee.name }}</span><small>{{ leave.employee.department.name }}</small></span></span></td>
+        <td><span class="dot {{ leave.leave_type }}"></span>{{ leave.get_leave_type_display }}</td>
+        <td>{{ leave.start_date|date:"j M Y" }} to {{ leave.end_date|date:"j M Y" }}</td>
+        <td class="num">{{ leave.working_days }}<span class="days-word"> working day{{ leave.working_days|pluralize }}</span></td>
+        <td>
+          <form class="actions" method="post" action="{% url 'decide_leave' leave.pk %}">
+            {% csrf_token %}
+            <button class="btn" name="decision" value="approved">Approve</button>
+            <button class="btn quiet" name="decision" value="rejected">Reject</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Nothing is waiting. New requests appear here.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Decided</h2></div>
+  {% if decided %}
+  <table class="requests">
+    <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th class="num">Working days</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for leave in decided %}
+      <tr>
+        <td><span class="name"><span class="badge" aria-hidden="true">{{ leave.employee.initials }}</span>
+          <span><span class="person">{{ leave.employee.name }}</span><small>{{ leave.employee.department.name }}</small></span></span></td>
+        <td><span class="dot {{ leave.leave_type }}"></span>{{ leave.get_leave_type_display }}</td>
+        <td>{{ leave.start_date|date:"j M Y" }} to {{ leave.end_date|date:"j M Y" }}</td>
+        <td class="num">{{ leave.working_days }}<span class="days-word"> working day{{ leave.working_days|pluralize }}</span></td>
+        <td><span class="status {{ leave.status }}">{{ leave.get_status_display }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No requests have been approved or rejected yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

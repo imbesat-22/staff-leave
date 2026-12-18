@@ -1,0 +1,153 @@
+{% extends "leaves/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ today|date:"l, j F Y" }}</h1>
+    <p>
+      {% if api_error %}Holiday status unknown.
+      {% elif today_holiday %}Today is a public holiday: <strong>{{ today_holiday }}</strong>.
+      {% else %}Today is not a public holiday.{% endif %}
+    </p>
+  </div>
+  <a class="btn large" href="{% url 'apply_leave' %}">Apply for leave</a>
+</div>
+
+{% if api_error %}
+  <p class="note error">{{ api_error }} Holiday information is not available right now. Check the internet connection and reload.</p>
+{% endif %}
+
+{% if warnings %}
+  <section class="alerts">
+    <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3 2.5 18.500h17zM11 9v4.500M11 16v.1"/></svg>
+    <div>
+      <h2>Not enough staff in the next 7 days</h2>
+      <ul>
+        {% for warning in warnings %}
+          <li><strong>{{ warning.department.name }}</strong> on {{ warning.day|date:"l j F" }}:
+            {{ warning.present }} present, {{ warning.department.min_staff_present }} needed</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+{% elif planner.groups %}
+  <p class="note">Every department has enough staff for the next 7 days.</p>
+{% endif %}
+
+{% if upcoming %}
+<section class="panel">
+  <div class="panel-head"><h2>Next public holidays</h2></div>
+  <ul class="holidays">
+    {% for holiday in upcoming %}
+      <li>
+        <div class="leaf"><span>{{ holiday.date|date:"M" }}</span><b>{{ holiday.date|date:"j" }}</b></div>
+        <div>
+          <strong>{{ holiday.name }}</strong>
+          <span class="soft">{{ holiday.date|date:"l" }}, in {{ holiday.days_left }} day{{ holiday.days_left|pluralize }}</span>
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if planner.groups %}
+<section class="panel">
+  <div class="panel-head">
+    <h2>Leave planner, next 14 days</h2>
+    <ul class="key">
+      <li><span class="dot annual"></span>Annual</li>
+      <li><span class="dot sick"></span>Sick</li>
+      <li><span class="dot unpaid"></span>Unpaid</li>
+      <li><span class="dot hollow"></span>Pending</li>
+      <li><span class="dot holiday"></span>Public holiday</li>
+    </ul>
+  </div>
+  <div class="planner-wrap" tabindex="0" role="region" aria-label="Leave planner, next 14 days">
+    <table class="planner">
+      <thead>
+        <tr>
+          <th class="who" scope="col">Staff present each day</th>
+          {% for column in planner.columns %}
+            <th scope="col" class="{% if column.holiday %}hol{% elif column.off %}off{% endif %}{% if forloop.first %} now{% endif %}"
+                {% if column.holiday %}title="{{ column.holiday }}"{% endif %}>
+              {{ column.date|date:"D" }}<b>{{ column.date|date:"j" }}</b>
+              {% if column.holiday %}<span class="sr-only">{{ column.holiday }}</span>{% endif %}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      {% for group in planner.groups %}
+      <tbody>
+        <tr class="dept">
+          <th class="who" scope="row">{{ group.department.name }}<span>needs {{ group.department.min_staff_present }}</span></th>
+          {% for count in group.counts %}
+            <td class="{% if count.column.holiday %}hol{% endif %}">
+              {% if count.present is not None %}<span {% if count.low %}class="low"{% endif %}>{{ count.present }}</span>{% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+        {% for row in group.rows %}
+        <tr>
+          <th class="who" scope="row"><span class="name"><span class="badge" aria-hidden="true">{{ row.employee.initials }}</span>{{ row.employee.name }}</span></th>
+          {% for cell in row.cells %}
+            <td class="{% if cell.column.holiday %}hol{% elif cell.column.off %}off{% endif %}">
+              {% if cell.leave %}
+                <span class="bar {{ cell.leave.leave_type }} {{ cell.leave.status }}{% if cell.first %} first{% endif %}{% if cell.last %} last{% endif %}"
+                      title="{{ cell.leave.get_leave_type_display }} leave, {{ cell.leave.get_status_display|lower }}: {{ cell.leave.start_date|date:'j M' }} to {{ cell.leave.end_date|date:'j M' }}">
+                  {% if cell.label %}<i aria-hidden="true">{{ cell.leave.get_leave_type_display }}</i>{% endif %}
+                  <span class="sr-only">{{ cell.leave.get_leave_type_display }} leave, {{ cell.leave.get_status_display|lower }}</span>
+                </span>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-head"><h2>On leave today</h2></div>
+  {% if on_leave %}
+  <ul class="people">
+    {% for leave in on_leave %}
+      <li>
+        <span class="name"><span class="badge" aria-hidden="true">{{ leave.employee.initials }}</span>
+          <span><span class="person">{{ leave.employee.name }}</span><small>{{ leave.employee.department.name }}</small></span></span>
+        <span class="right"><span class="dot {{ leave.leave_type }}"></span>{{ leave.get_leave_type_display }}<br><small>until {{ leave.end_date|date:"D j M" }}</small></span>
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Nobody is on leave today.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Annual leave left in {{ today.year }}</h2></div>
+  {% if quotas %}
+  <ul class="people">
+    {% for row in quotas %}
+      <li>
+        <span class="name"><span class="badge" aria-hidden="true">{{ row.employee.initials }}</span>
+          <span><span class="person">{{ row.employee.name }}</span><small>{{ row.employee.department.name }}</small></span></span>
+        {% if row.remaining is None %}
+          <span class="soft">Not available</span>
+        {% else %}
+          <span class="quota">
+            <meter min="0" max="{{ row.employee.annual_leave_quota }}" value="{{ row.remaining }}" aria-hidden="true"></meter>
+            <span class="left"><strong>{{ row.remaining }}</strong> of {{ row.employee.annual_leave_quota }} days</span>
+          </span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No employees yet. <a href="{% url 'admin:leaves_employee_add' %}">Add the first one in Admin</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

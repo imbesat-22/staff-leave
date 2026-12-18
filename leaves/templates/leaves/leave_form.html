@@ -1,0 +1,58 @@
+{% extends "leaves/base.html" %}
+{% block title %}Apply for leave{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Apply for leave</h1>
+    <p>Working days are counted for you, without weekends and public holidays.</p>
+  </div>
+</div>
+<div class="apply-grid">
+  <form class="panel form" method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="field">
+      <label for="{{ form.employee.id_for_label }}">Employee</label>
+      {{ form.employee }}
+      {{ form.employee.errors }}
+    </div>
+
+    <fieldset class="field">
+      <legend>Leave type</legend>
+      <div class="types">
+        {% for radio in form.leave_type %}
+          <label class="{{ radio.data.value }}" for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>
+        {% endfor %}
+      </div>
+      {{ form.leave_type.errors }}
+    </fieldset>
+
+    <div class="pair">
+      <div class="field">
+        <label for="{{ form.start_date.id_for_label }}">First day off</label>
+        {{ form.start_date }}
+        {{ form.start_date.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.end_date.id_for_label }}">Last day off</label>
+        {{ form.end_date }}
+        {{ form.end_date.errors }}
+      </div>
+    </div>
+
+    <button class="btn large" type="submit">Send request</button>
+  </form>
+
+  <aside class="panel rules">
+    <div class="panel-head"><h2>Leave rules</h2></div>
+    <dl>
+      <div><dt>Annual leave</dt><dd>Needs 2 days' notice, or 14 days if it is longer than 5 working days.</dd></div>
+      <div><dt>Sick leave</dt><dd>Needs no notice.</dd></div>
+      <div><dt>First and last day</dt><dd>Must be working days, not a weekend or public holiday.</dd></div>
+      <div><dt>Next to a public holiday</dt><dd>At most 3 working days.</dd></div>
+      <div><dt>Department cover</dt><dd>Minimum staff must be present on every day of the leave.</dd></div>
+    </dl>
+  </aside>
+</div>
+{% endblock %}

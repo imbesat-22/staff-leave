@@ -1,0 +1,26 @@
+/* Gives the Django admin the same colours and font as the main site */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+}
+html[data-theme="light"], html[data-theme="auto"], :root {
+  --font-family-primary: "Schibsted Grotesk", system-ui, sans-serif;
+  --header-bg: #12332c;
+  --header-color: #ffffff;
+  --header-link-color: #ffffff;
+  --header-branding-color: #ffffff;
+  --primary: #1c7d62;
+  --secondary: #12332c;
+  --accent: #ffffff;
+  --breadcrumbs-bg: #1c7d62;
+  --button-bg: #1c7d62;
+  --button-hover-bg: #12332c;
+  --default-button-bg: #12332c;
+  --default-button-hover-bg: #1c7d62;
+}
+@media not (prefers-color-scheme: dark) {
+  html[data-theme="auto"], :root { --link-fg: #17694f; --link-hover-color: #12332c; --link-selected-fg: #17694f; }
+}
+html[data-theme="light"] { --link-fg: #17694f; --link-hover-color: #12332c; --link-selected-fg: #17694f; }
+#site-name { font-weight: 700; letter-spacing: -0.01em; }

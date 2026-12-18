@@ -1,0 +1,41 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Staff Leave</title>
+  <link rel="stylesheet" href="{% static 'leaves/style.css' %}">
+</head>
+<body>
+<div class="layout">
+  {% with page=request.resolver_match.url_name %}
+  <header class="side">
+    <div class="side-inner">
+      <a class="brand" href="{% url 'dashboard' %}">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="20" rx="4"/><path d="M3 11h22M9 2.5v5M19 2.5v5M9.5 18l3.2 3 6-6"/></svg>
+        Staff Leave
+      </a>
+      <nav aria-label="Main">
+        <a href="{% url 'dashboard' %}" {% if page == "dashboard" %}aria-current="page"{% endif %}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="8" rx="1.5"/><rect x="11.5" y="2.5" width="6" height="5" rx="1.5"/><rect x="2.5" y="13.5" width="6" height="4" rx="1.5"/><rect x="11.5" y="10.5" width="6" height="7" rx="1.5"/></svg>
+          Dashboard</a>
+        <a href="{% url 'leave_list' %}" {% if page == "leave_list" %}aria-current="page"{% endif %}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 11.5 5 3.5h10l2.5 8v5h-15zM2.5 11.5H7l1 2h4l1-2h4.5"/></svg>
+          Requests</a>
+        <a href="{% url 'apply_leave' %}" {% if page == "apply_leave" %}aria-current="page"{% endif %}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 2.5H5.500a1.5 1.5 0 0 0-1.5 1.500v12a1.5 1.5 0 0 0 1.5 1.500h9a1.5 1.5 0 0 0 1.5-1.500V7.500zM11 2.500v5h5M10 10v5M7.5 12.500h5"/></svg>
+          Apply</a>
+        <a href="{% url 'admin:index' %}">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14.5 6H17M3 14h2.500M10 14h7"/><circle cx="12.2" cy="6" r="2.2"/><circle cx="7.7" cy="14" r="2.2"/></svg>
+          Admin</a>
+      </nav>
+    </div>
+  </header>
+  {% endwith %}
+  <main>
+    {% for message in messages %}<p class="note {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

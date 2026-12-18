@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{{ title }} | Staff Leave{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">Staff Leave admin</a></div>{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'leaves/admin.css' %}">{% endblock %}
